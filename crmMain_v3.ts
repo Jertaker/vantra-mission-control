@@ -962,6 +962,33 @@ function pivotSection(actionUrl: string, contact: any, theirNameQ: string): stri
   return h;
 }
 
+// ---------------- LOCATION CAPTURE (Dec 6, 2026, Boss) ----------------
+// Boss used to screenshot the call screen at the end of a session so an agent could
+// hand-update the Google Sheet with each prospect's city. Now the call card carries a
+// plain text box right under the name box: type the city, tap SAVE, and the CRM writes
+// MasterContact.address plus queues a column J (address) sheet writeback, so the master
+// list updates by itself within ~5 minutes. Zero-JS GET form, same as everything else.
+function locationSection(contact: any, savedNow: boolean): string {
+  const cur = String(contact.address || "").trim();
+  let banner = "";
+  if (savedNow) {
+    banner = '<div style="background:#14532d;color:#bbf7d0;padding:9px;border-radius:8px;margin-bottom:10px;font-size:13px">&#10003; LOCATION SAVED' + (cur ? " &#8212; " + escSrv(cur) : "") + ' &#183; your list updates within ~5 min</div>';
+  } else if (cur) {
+    banner = '<div style="font-size:13px;color:#f5d142;margin-bottom:8px">SAVED: ' + escSrv(cur) + '</div>';
+  }
+  return '<div style="background:#15151f;border:1px solid #f5d142;border-radius:12px;padding:14px;margin-bottom:14px">'
+    + '<div style="font-size:12px;color:#8b8b9e;margin-bottom:6px">GOT THEIR LOCATION? TYPE IT BELOW</div>'
+    + banner
+    + '<form method="GET">'
+    + '<input type="hidden" name="log" value="' + escSrv(contact.id) + '">'
+    + '<div style="display:flex;gap:8px">'
+    + '<input name="loc" value="" placeholder="City / state" style="flex:1;padding:11px;border-radius:8px;border:1px solid #444;background:#1c1c28;color:#fff;font-size:16px">'
+    + '<button type="submit" style="padding:11px 16px;border-radius:8px;border:none;background:#f5d142;color:#0b0b13;font-weight:bold;font-size:13px;cursor:pointer">SAVE</button>'
+    + '</div></form>'
+    + '<div style="font-size:11px;color:#8b8b9e;margin-top:8px">Saves to the CRM and to column J of your list. No screenshot needed.</div>'
+    + '</div>';
+}
+
 // Shared save path for every outcome source (preset, typed, or detail form):
 // appends the note, stamps the date, clears the tier override, and queues the
 // identity-checked Sheet writeback (cols A/F/G/H only).
@@ -1940,11 +1967,35 @@ if (req.method === "POST" || uq.get("op")) return handleFormPost(req);
     const recs = await db.entities.MasterContact.filter({ id: logId });
     if (recs && recs.length) {
       const theirNameQ = (new URL(req.url).searchParams.get("theirName") || "").trim().substring(0, 60);
-      const c0 = recs[0];
+      const locQ = (new URL(req.url).searchParams.get("loc") || "").trim().substring(0, 120);
+      let c0 = recs[0];
+      let locSavedNow = false;
+      if (locQ) {
+        // LOCATION (Dec 6, 2026, Boss): save the typed city on the contact and queue a
+        // column J (address) sheet writeback. Never duplicates text already on file.
+        const prevAddr = String(c0.address || "").trim();
+        const already = prevAddr.toLowerCase().indexOf(locQ.toLowerCase()) !== -1;
+        if (!already) {
+          const newAddr = prevAddr ? prevAddr + " / " + locQ : locQ;
+          try { await db.entities.MasterContact.update(c0.id, { address: newAddr }); c0 = { ...c0, address: newAddr }; } catch { /* retryable */ }
+          const rowNum = Number(c0.sheetRowNumber);
+          if (rowNum) {
+            try {
+              await db.entities.SheetWriteback.create({
+                status: "pending", attempts: 0,
+                contactId: c0.id, contactName: String(c0.fullName || ""), phone: String(c0.phone || ""),
+                rowNumber: rowNum, appendText: "", newDate: "", colFText: "", colAText: "",
+                colJText: locQ,
+              });
+            } catch { /* CRM saved; writeback retryable */ }
+          }
+        }
+        locSavedNow = true;
+      }
       const logFormHtml = splitPhoneNumbers(String(c0.phone || "")).length > 1
         ? staticMultiLogForm(formAction, c0, todayEtStr(), "")
         : staticLogForm(formAction, c0, todayEtStr(), "");
-      const html = pageShell(pivotSection(formAction, c0, theirNameQ) + logFormHtml + '<div><a href="' + formAction + '" style="color:#8b8b9e;font-size:13px">&#8592; BACK TO MY LIST</a></div>', Wmain14);
+      const html = pageShell(pivotSection(formAction, c0, theirNameQ) + locationSection(c0, locSavedNow) + logFormHtml + '<div><a href="' + formAction + '" style="color:#8b8b9e;font-size:13px">&#8592; BACK TO MY LIST</a></div>', Wmain14);
       return new Response(html, { headers });
     }
     const html = pageShell('<div style="color:#8b8b9e">Contact not found.</div><div style="margin-top:8px"><a href="' + formAction + '" style="color:#60a5fa">Back to my list</a></div>');
