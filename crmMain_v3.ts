@@ -527,7 +527,7 @@ function staticList(contacts: any[]): string {
 
 
 
-const ENGINE_URL = "https://base44.app/api/apps/6a9224f8c29c628aa348d1ac/functions/dailyActionEngine";
+const ENGINE_URL = "https://vantra-stack.fly.dev/api/apps/6a9224f8c29c628aa348d1ac/functions/dailyActionEngine";
 
 // SOP (VANTRA Intake & CRM SOP, Sept 2026): business rules live in ONE place — the
 // Daily Action Engine. The server-rendered view must use the engine's queue, not a

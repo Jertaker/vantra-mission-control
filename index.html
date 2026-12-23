@@ -476,12 +476,12 @@ footer{position:fixed;bottom:0;left:0;right:0;background:rgba(7,7,20,.95);border
 <div class="toast" id="toast"></div>
 
 <script>
-const APIURL = "https://base44.app/api/apps/6a9224f8c29c628aa348d1ac/functions/missionControlApi";
-const COMMSURL = "https://base44.app/api/apps/6a9224f8c29c628aa348d1ac/functions/mcComms";
-const CONTENTURL = "https://base44.app/api/apps/6a9224f8c29c628aa348d1ac/functions/mcContent";
-const TODOURL = "https://base44.app/api/apps/6a9224f8c29c628aa348d1ac/functions/mcTodos";
-const HVURL = "https://base44.app/api/apps/6a9224f8c29c628aa348d1ac/functions/mcHabitValue";
-const BACKLOGURL = "https://base44.app/api/apps/6a9224f8c29c628aa348d1ac/functions/mcHabitBacklog";
+const APIURL = "https://vantra-stack.fly.dev/api/apps/6a9224f8c29c628aa348d1ac/functions/missionControlApi";
+const COMMSURL = "https://vantra-stack.fly.dev/api/apps/6a9224f8c29c628aa348d1ac/functions/mcComms";
+const CONTENTURL = "https://vantra-stack.fly.dev/api/apps/6a9224f8c29c628aa348d1ac/functions/mcContent";
+const TODOURL = "https://vantra-stack.fly.dev/api/apps/6a9224f8c29c628aa348d1ac/functions/mcTodos";
+const HVURL = "https://vantra-stack.fly.dev/api/apps/6a9224f8c29c628aa348d1ac/functions/mcHabitValue";
+const BACKLOGURL = "https://vantra-stack.fly.dev/api/apps/6a9224f8c29c628aa348d1ac/functions/mcHabitBacklog";
 let token = localStorage.getItem('mc_token') || '';
 let board = null; let view='home'; let filter='all', projFilter=''; let selected=null; let q='';
 let loginBusy=false; let capBusy=false;
@@ -1557,7 +1557,7 @@ async function loadKnowledge(){
   catch(e){ if(e.message!=='auth') $('knDocs').innerHTML='<div class="cp-empty">Could not load ('+esc(e.message)+')</div>'; }
 }
 // ---- health ----
-const HURL="https://base44.app/api/apps/6a9224f8c29c628aa348d1ac/functions/mcHealthApi";
+const HURL="https://vantra-stack.fly.dev/api/apps/6a9224f8c29c628aa348d1ac/functions/mcHealthApi";
 async function healthSnap(){
   const r=await fetch(HURL,{headers:{Authorization:'Bearer '+token}});
   if(!r.ok){ if(r.status===401) throw new Error('auth'); throw new Error('HTTP '+r.status); }
