@@ -790,7 +790,6 @@ function normAgent(n){ return fmtAgentName(String(n||'')).trim().toUpperCase(); 
 function agentLook(name){
   const n=normAgent(name);
   const looks=[
-    ['ELIO',{'i':'\ud83d\udd27','bg':'linear-gradient(135deg,#7c5cff,#4f46e5)'}],
     ['OG VANTRA',{'i':'\ud83e\udde0','bg':'linear-gradient(135deg,#5b3df5,#d4af37)'}],
     ['LENOHERMES',{'i':'\ud83d\udedf','bg':'linear-gradient(135deg,#16a34a,#065f46)'}],
     ['LENOCLAW',{'i':'\ud83d\udd27','bg':'linear-gradient(135deg,#f59e0b,#b45309)'}],
@@ -850,7 +849,6 @@ var LO_HOME={
   'GEMINI':{x:84,y:52,room:'COORDINATION ROOM'},
   'OG VANTRA':{x:30,y:56,room:'EXECUTIVE SUITE'},
   'VANTRA GROK':{x:14,y:42,room:'SCOUTING & RESEARCH'},
-  'ELIO':{x:86,y:80,room:'BUILD LAB'},
   'MUSE':{x:41,y:90,room:'CREATIVE'},
   'ZELLY':{x:50,y:79,room:'STUDIO / VIDEO'},
   'LENOHERMES':{x:62,y:88,room:'RECOVERY BAY'},
@@ -891,7 +889,6 @@ var LO_LOOKS={
   'GEMINI':{ac:'#60a5fa',eye:'#dbeafe',core:'#f0abfc',cls:''},
   'MUSE':{ac:'#e879f9',eye:'#f6b8ff',core:'#e879f9',cls:''},
   'ZELLY':{ac:'#a845ff',eye:'#e5c4ff',core:'#a845ff',cls:''},
-  'ELIO':{ac:'#818cf8',eye:'#b4bcff',core:'#d4af37',cls:'partner'},
   'VANTRA GROK':{ac:'#3b82f6',eye:'#bfd9ff',core:'#d4af37',cls:''}
 };
 function loLook(name){
